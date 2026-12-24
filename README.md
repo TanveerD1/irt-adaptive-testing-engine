@@ -1,10 +1,8 @@
 # 2PL IRT Calibration & Adaptive Testing (CAT) Engine
 
-[![Live Interactive Dashboard](https://img.shields.io/badge/Live%20Dashboard-GitHub%20Pages-38bdf8?style=for-the-badge)](https://tanveerd1.github.io/irt-adaptive-testing-engine/)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-0f172a?style=for-the-badge&logo=github)](https://github.com/TanveerD1/irt-adaptive-testing-engine)
+[![Launch Live Interactive Dashboard](https://img.shields.io/badge/Live_Dashboard-Launch_Interactive-0284C7?style=for-the-badge)](https://tanveerd1.github.io/irt-adaptive-testing-engine/)
 
-- **Live Interactive Dashboard:** https://tanveerd1.github.io/irt-adaptive-testing-engine/
-- **GitHub Repository:** https://github.com/TanveerD1/irt-adaptive-testing-engine
+**Portfolio Hub:** [tanveerd1.github.io](https://tanveerd1.github.io/) · **Flagship SaaS:** [BehaviorOS](https://github.com/TanveerD1/behavior-os-engine) · **Source:** [github.com/TanveerD1/irt-adaptive-testing-engine](https://github.com/TanveerD1/irt-adaptive-testing-engine)
 
 ---
 
