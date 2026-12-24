@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2PL IRT &amp; Adaptive Testing (CAT) Engine</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elev: #1e293b;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 36%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .tagline {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 720px;
+    }
+    .btn-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-elev);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-github:hover {
+      border-color: var(--accent);
+      background: #243247;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+    }
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .fullscreen-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .fullscreen-link:hover {
+      text-decoration: underline;
+    }
+    iframe {
+      width: 100%;
+      height: 680px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .meta-note {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Psychometrics &middot; Synthetic Benchmark (seed=42)</span>
+        <h1>2PL IRT &amp; Adaptive Testing (CAT) Engine</h1>
+        <p class="tagline">
+          Marginal Maximum Likelihood (MML-EM) calibration of a 50-item behavioral assessment bank
+          paired with a Maximum Fisher Information Computerized Adaptive Testing simulation.
+        </p>
+      </div>
+      <a class="btn-github" href="https://github.com/TanveerD1/irt-adaptive-testing-engine" target="_blank" rel="noopener">
+        View on GitHub &nearr;
+      </a>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key benchmark metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Survey Length Reduction</div>
+        <div class="kpi-value">&minus;57.0%</div>
+        <div class="kpi-sub">21.5 avg items vs. 50-item fixed form</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CAT Precision &amp; Target Hit Rate</div>
+        <div class="kpi-value">89.4%</div>
+        <div class="kpi-sub">reached SE(&theta;&#770;) &lt; 0.30 (mean SE = 0.300)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CAT Ability Recovery</div>
+        <div class="kpi-value">r = 0.975</div>
+        <div class="kpi-sub">RMSE = 0.329 across n=500 examinees</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2PL Parameter Recovery</div>
+        <div class="kpi-value">r = 0.999</div>
+        <div class="kpi-sub">difficulty b (a recovery r = 0.974)</div>
+      </div>
+    </section>
+
+    <main class="panel">
+      <div class="tab-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" role="tab" aria-selected="true"
+                  data-src="icc_and_tif.html" onclick="switchChart(this)">
+            ICCs &amp; Test Information
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false"
+                  data-src="cat_efficiency_recovery.html" onclick="switchChart(this)">
+            CAT Efficiency &amp; Recovery
+          </button>
+        </div>
+        <a id="fullscreenLink" class="fullscreen-link" href="icc_and_tif.html" target="_blank" rel="noopener">
+          Open chart fullscreen &nearr;
+        </a>
+      </div>
+
+      <iframe id="chartFrame" src="icc_and_tif.html" title="Interactive IRT and CAT Chart" loading="lazy"></iframe>
+
+      <p class="meta-note">
+        Simulated benchmark generated with deterministic seed=42 (N=3,000 respondents,
+        I=50 items, 31 quadrature nodes, 49 EM iterations).
+        Live deployments should add item exposure control (e.g., Sympson-Hetter) and verify unidimensionality.
+      </p>
+    </main>
+
+    <footer>
+      <span>Built by <a href="https://github.com/TanveerD1" target="_blank" rel="noopener">TanveerD1</a> &middot; SFU B.A. Psych &middot; USIU-Africa B.Sc. Data Science</span>
+      <span>MIT Portfolio Proof-of-Concept &middot; CPU-only Python (NumPy, SciPy, Plotly, Matplotlib)</span>
+    </footer>
+  </div>
+
+  <script>
+    function switchChart(btn) {
+      document.querySelectorAll('.tab-btn').forEach((el) => {
+        el.classList.remove('active');
+        el.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      const src = btn.getAttribute('data-src');
+      document.getElementById('chartFrame').src = src;
+      document.getElementById('fullscreenLink').href = src;
+    }
+  </script>
+</body>
+</html>
