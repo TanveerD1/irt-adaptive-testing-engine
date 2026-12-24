@@ -22,7 +22,7 @@
 - **Who it is for:** HR & Talent Leaders, EdTech Product Managers, Clinical/NGO Screening Directors, and Market Research Teams running assessments, onboarding surveys, or intake questionnaires where drop-off hurts data quality.
 - **What goes in:** A spreadsheet of past yes/no or agree/disagree responses (`data/irt_responses.csv`, 3,000 people × 50 questions) plus the question metadata (`data/ground_truth_items.csv`).
 - **What comes out:** Graded quality scores for every question (`outputs/item_parameters.csv`), adaptive test simulation results for 500 people (`outputs/cat_simulation_results.csv`), two interactive dashboards (`docs/index.html`), two static executive charts (`outputs/*.png`), and exact summary reports (`outputs/summary_metrics.json`, `outputs/summary_report.md`).
-- **Bottom-line business impact:** Cuts average survey length from **50 questions down to 21.5 questions (−57.0%)**—and down to **17.45 questions (−65.1%)** for typical respondents—while achieving **97.5% score correlation (`r = 0.9748`)** with full accuracy and hitting the target precision bar (`SE < 0.30`) for **100.0% of average-range respondents**.
+- **Bottom-line business impact:** Cuts average survey length from **50 questions down to 21.5 questions (−57.0%)**, and down to **17.45 questions (−65.1%)** for typical respondents, while achieving **97.5% score correlation (`r = 0.9748`)** with full accuracy and hitting the target precision bar (`SE < 0.30`) for **100.0% of average-range respondents**.
 
 ---
 
@@ -30,9 +30,9 @@
 
 Organizations rely on surveys, hiring assessments, certification exams, and intake screenings to make high-stakes decisions. Yet almost all of them still hand **every single person the exact same long form**:
 
-1. **Survey fatigue destroys completion rates:** Asking someone 50 fixed questions—many of which feel way too easy or way too hard—causes busy applicants, students, or clients to quit halfway through or click random answers just to finish.
+1. **Survey fatigue destroys completion rates:** Asking someone 50 fixed questions, many of which feel way too easy or way too hard, causes busy applicants, students, or clients to quit halfway through or click random answers just to finish.
 2. **Bluntly cutting questions ruins accuracy:** If managers randomly chop a 50-question form down to 20 fixed questions, they lose the ability to tell high, medium, and low scorers apart reliably.
-3. **Bad questions hide inside the bank:** Legacy items written years ago often do a poor job of distinguishing between two people at different levels—wasting everyone's time while adding noise to final scores.
+3. **Bad questions hide inside the bank:** Legacy items written years ago often do a poor job of distinguishing between two people at different levels, wasting everyone's time while adding noise to final scores.
 
 This engine solves all three problems at once: it grades every question scientifically, ignores weak legacy questions automatically, and serves each person a **custom-shortened quiz** that stops the instant your team has a trustworthy score.
 
@@ -40,15 +40,15 @@ This engine solves all three problems at once: it grades every question scientif
 
 ## 4. The Psychology Behind Human Behavior Here
 
-- **Response Fatigue & Satisficing:** Psychometric research shows that after roughly 15–20 repetitive items, human attention dips sharply. Instead of thinking carefully ("optimizing"), respondents switch to "satisficing"—skimming, straight-lining the same option, or dropping out completely. Shorter, well-matched assessments keep people engaged and produce cleaner data.
-- **Optimal Challenge & Perceived Relevance:** When an assessment skips questions that are obviously too easy or impossibly hard for someone's level, the experience feels respectful, tailored, and fair—reducing test anxiety and abandonment.
+- **Response Fatigue & Satisficing:** Psychometric research shows that after roughly 15-20 repetitive items, human attention dips sharply. Instead of thinking carefully ("optimizing"), respondents switch to "satisficing", skimming, straight-lining the same option, or dropping out completely. Shorter, well-matched assessments keep people engaged and produce cleaner data.
+- **Optimal Challenge & Perceived Relevance:** When an assessment skips questions that are obviously too easy or impossibly hard for someone's level, the experience feels respectful, tailored, and fair, reducing test anxiety and abandonment.
 - **Separating Signal from Wording Noise:** Not all questions measure a human trait equally well. Some questions tap directly into the core skill or attitude (high discrimination); others are ambiguously worded so both high and low scorers answer similarly (low discrimination). Traditional "count the checkmarks" scoring treats every question as equally valuable, which masks measurement error.
 
 ---
 
 ## 5. Data Science Translated (Zero-Jargon Dictionary)
 
-**Everyday Analogy:** Think of a good doctor doing a quick intake check. They do not ask all 50 questions on a master checklist. After hearing your first two answers, they immediately ask the *one* follow-up question that narrows down the diagnosis fastest—and they stop asking the moment they are confident enough to act.
+**Everyday Analogy:** Think of a good doctor doing a quick intake check. They do not ask all 50 questions on a master checklist. After hearing your first two answers, they immediately ask the *one* follow-up question that narrows down the diagnosis fastest, and they stop asking the moment they are confident enough to act.
 
 | Technical Term | Plain-English Meaning | Why It Matters Financially |
 | :--- | :--- | :--- |
@@ -75,17 +75,17 @@ flowchart LR
     E -- "Yes (or 50 items hit)" --> F["Final Outputs<br/>cat_simulation_results.csv<br/>PNG, HTML, JSON & MD reports"]
 ```
 
-1. **Step 1 — Ingest Historical Responses (`data/irt_responses.csv`):** Reads 3,000 respondents × 50 binary (`0`/`1`) questions spanning 5 behavioral domains (`10` items each: *Cognitive Flexibility*, *Emotional Regulation*, *Impulse Control*, *Social Attunement*, *Risk Calibration*), plus `data/ground_truth_items.csv` (`item_id`, `domain`, `a_true`, `b_true`).
-2. **Step 2 — Calibrate the Question Bank (`MML-EM`):** Using only the `0`/`1` answer matrix (never peeking at true parameters), runs 49 EM optimization loops to estimate every question's difficulty (`b_hat`) and sharpness (`a_hat`). It successfully flags the 4 deliberately weaker legacy items (`a_true` from `0.65` to `0.86`).
-3. **Step 3 — Map Bank Precision (`TIF` & `SE`):** Computes how much measurement power the 50-question bank delivers across the full ability spectrum (peak information `16.03` at `θ = -0.35`, minimum error `SE = 0.2423`).
-4. **Step 4 — Run Adaptive Testing (`CAT` on 500 New Examinees):** Tests 500 stratified people spanning `θ ∈ [-2.5, +2.5]` using only the *estimated* question scores (`a_hat`, `b_hat`). After each answer, the engine recalculates the person's provisional score (`EAP`) and picks the single remaining question with the highest information at that score (`MFI`).
-5. **Step 5 — Auto-Stop When Confident:** Stops administering items the moment a person's uncertainty drops below `SE < 0.30` (minimum 5 items) or when all 50 items are used up.
-6. **Step 6 — Export Executive Artifacts (`outputs/`):**
-   - `outputs/item_parameters.csv` — True vs. estimated difficulty, sharpness, error, peak information, and endorsement rate for all 50 questions.
-   - `outputs/cat_simulation_results.csv` — Person-by-person adaptive length, final score, standard error, stop reason, and first 3 questions served.
-   - `outputs/icc_and_tif.png` & `.html` — Static and interactive question-quality and bank-precision charts.
-   - `outputs/cat_efficiency_recovery.png` & `.html` — Static and interactive time-savings and accuracy charts.
-   - `outputs/summary_metrics.json` & `outputs/summary_report.md` — Complete benchmark metrics and top/bottom item rankings.
+1. **Step 1, Ingest Historical Responses (`data/irt_responses.csv`):** Reads 3,000 respondents × 50 binary (`0`/`1`) questions spanning 5 behavioral domains (`10` items each: *Cognitive Flexibility*, *Emotional Regulation*, *Impulse Control*, *Social Attunement*, *Risk Calibration*), plus `data/ground_truth_items.csv` (`item_id`, `domain`, `a_true`, `b_true`).
+2. **Step 2, Calibrate the Question Bank (`MML-EM`):** Using only the `0`/`1` answer matrix (never peeking at true parameters), runs 49 EM optimization loops to estimate every question's difficulty (`b_hat`) and sharpness (`a_hat`). It successfully flags the 4 deliberately weaker legacy items (`a_true` from `0.65` to `0.86`).
+3. **Step 3, Map Bank Precision (`TIF` & `SE`):** Computes how much measurement power the 50-question bank delivers across the full ability spectrum (peak information `16.03` at `θ = -0.35`, minimum error `SE = 0.2423`).
+4. **Step 4, Run Adaptive Testing (`CAT` on 500 New Examinees):** Tests 500 stratified people spanning `θ ∈ [-2.5, +2.5]` using only the *estimated* question scores (`a_hat`, `b_hat`). After each answer, the engine recalculates the person's provisional score (`EAP`) and picks the single remaining question with the highest information at that score (`MFI`).
+5. **Step 5, Auto-Stop When Confident:** Stops administering items the moment a person's uncertainty drops below `SE < 0.30` (minimum 5 items) or when all 50 items are used up.
+6. **Step 6, Export Executive Artifacts (`outputs/`):**
+   - `outputs/item_parameters.csv`, True vs. estimated difficulty, sharpness, error, peak information, and endorsement rate for all 50 questions.
+   - `outputs/cat_simulation_results.csv`, Person-by-person adaptive length, final score, standard error, stop reason, and first 3 questions served.
+   - `outputs/icc_and_tif.png` & `.html`, Static and interactive question-quality and bank-precision charts.
+   - `outputs/cat_efficiency_recovery.png` & `.html`, Static and interactive time-savings and accuracy charts.
+   - `outputs/summary_metrics.json` & `outputs/summary_report.md`, Complete benchmark metrics and top/bottom item rankings.
 
 ---
 
@@ -97,12 +97,12 @@ flowchart LR
 
 - **X-Axis & Y-Axis (In Plain Words):**
   - *Left panel (ICCs):* **Horizontal axis** = person's underlying level (`θ`, where `0` is average, `-2` is low, `+2` is high). **Vertical axis** = chance (`0%` to `100%`) that they answer "yes" / correctly.
-  - *Right panel (TIF & Error):* **Horizontal axis** = person's underlying level (`θ`). **Left vertical axis (blue)** = Test Information (measurement power—higher is better). **Right vertical axis (orange)** = Standard Error `SE(θ)` (uncertainty margin—lower is better).
+  - *Right panel (TIF & Error):* **Horizontal axis** = person's underlying level (`θ`). **Left vertical axis (blue)** = Test Information (measurement power, higher is better). **Right vertical axis (orange)** = Standard Error `SE(θ)` (uncertainty margin, lower is better).
 - **What to Look For:**
-  - *Left panel curves:* Notice the **8 colored S-shaped curves** marching from left (easy items like blue `ITEM_02`, `b = -2.23`) to right (hard items like red `ITEM_45`, `b = +2.05`). **Steeper curves = sharper questions** (e.g., green `ITEM_24`, `a = 2.13`). The **dashed purple line (`ITEM_46`, `a = 0.69`)** is flat—it barely distinguishes between high and low scorers, exposing it as a weak legacy item.
-  - *Right panel shaded zone:* The **blue hill** peaks at `16.03` around `θ = -0.35`. Wherever the **orange error curve** dips below the **red dashed target line (`SE = 0.30`)**—highlighted in **light blue shading** across roughly `θ ∈ [-2.3, +2.1]`—your bank delivers high-precision scores.
+  - *Left panel curves:* Notice the **8 colored S-shaped curves** marching from left (easy items like blue `ITEM_02`, `b = -2.23`) to right (hard items like red `ITEM_45`, `b = +2.05`). **Steeper curves = sharper questions** (e.g., green `ITEM_24`, `a = 2.13`). The **dashed purple line (`ITEM_46`, `a = 0.69`)** is flat, it barely distinguishes between high and low scorers, exposing it as a weak legacy item.
+  - *Right panel shaded zone:* The **blue hill** peaks at `16.03` around `θ = -0.35`. Wherever the **orange error curve** dips below the **red dashed target line (`SE = 0.30`)**, highlighted in **light blue shading** across roughly `θ ∈ [-2.3, +2.1]`, your bank delivers high-precision scores.
 - **Business Decision Rule:**
-  - **Rewrite or retire** any question that looks flat like the **dashed purple curve (`a < 0.95`)**—it adds survey length without adding signal.
+  - **Rewrite or retire** any question that looks flat like the **dashed purple curve (`a < 0.95`)**, it adds survey length without adding signal.
   - **Write new targeted questions** wherever the **orange curve rises above `0.30`** (the extreme left/right tails) if your organization makes high-stakes decisions about very low or very high scorers.
 
 ---
@@ -115,11 +115,11 @@ flowchart LR
   - *Left panel:* **Horizontal axis** = person's true level (`θ` from `-2.5` to `+2.5`). **Vertical axis** = how many questions the adaptive engine actually had to ask (up to `50`).
   - *Right panel:* **Horizontal axis** = true hidden score (`θ_true`). **Vertical axis** = estimated score from the shortened adaptive test (`θ_hat`). The small **inset chart** at the bottom-right shows average final error (`SE`) across the spectrum relative to the **red dashed `0.30` goal line**.
 - **What to Look For:**
-  - *Left panel U-shape:* The **thick blue line** (average questions asked) sits flat near **16–19 questions** across the entire middle (`|θ| ≤ 1.5`), far below the **black dashed 50-item fixed line** and below the **teal dotted overall average (`21.5` items, `−57.0%`)**. Only **red dots** at the far left and right extremes (`53` out of `500` people) run through all 50 questions because fewer extreme items exist in the bank.
+  - *Left panel U-shape:* The **thick blue line** (average questions asked) sits flat near **16-19 questions** across the entire middle (`|θ| ≤ 1.5`), far below the **black dashed 50-item fixed line** and below the **teal dotted overall average (`21.5` items, `−57.0%`)**. Only **red dots** at the far left and right extremes (`53` out of `500` people) run through all 50 questions because fewer extreme items exist in the bank.
   - *Right panel diagonal:* **Teal dots (`89.4%` met `SE < 0.30`)** hug the **black dashed diagonal (`y = x`, perfect match)** tightly (`r = 0.9748`). **Red dots** appear only at the extreme tips (`|θ| > 2.0`).
 - **Business Decision Rule:**
   - **Deploy adaptive testing** immediately for general-population surveys, talent screening, or intake assessments: typical users finish **65.1% faster** (`17.45` items vs. `50`) with **100.0%** hitting target accuracy.
-  - **Expand extreme-tail items** (very easy and very hard) *only* if you frequently need ultra-precise rankings among the top 2–5% or bottom 2–5% of respondents.
+  - **Expand extreme-tail items** (very easy and very hard) *only* if you frequently need ultra-precise rankings among the top 2-5% or bottom 2-5% of respondents.
 
 ---
 
@@ -134,11 +134,11 @@ All numbers below are verified directly against `outputs/summary_metrics.json` a
 | **Extreme-Tail Respondents (`\|θ\| > 1.5`)** | `50.0` items | `27.57` items | `−44.9%` shorter |
 | **Respondents Meeting `SE < 0.30`** | ~96%+ (full bank) | **`89.4%`** (`447 / 500`) | Mean `SE = 0.3005`, median `0.2983` |
 | **True Score Recovery (`θ_hat` vs. `θ_true`)** | Full-bank baseline (`r = 0.9669`) | **`r = 0.9748`** (`RMSE = 0.3288`) | Nearly zero bias (`+0.0180`) |
-| **Question Difficulty Recovery (`b`)** | — | **`r = 0.9987`** (`RMSE = 0.0819`) | Converged in `49` iterations |
-| **Question Sharpness Recovery (`a`)** | — | **`r = 0.9741`** (`RMSE = 0.0966`) | Automatically flags 4 weak items |
+| **Question Difficulty Recovery (`b`)** |, | **`r = 0.9987`** (`RMSE = 0.0819`) | Converged in `49` iterations |
+| **Question Sharpness Recovery (`a`)** |, | **`r = 0.9741`** (`RMSE = 0.0966`) | Automatically flags 4 weak items |
 
 ### Concrete Operational & ROI Impact
-- **Time Returned to Respondents:** If a 50-question assessment takes **15 minutes** on average, cutting it by **57.0%** lowers average time to **~6.5 minutes**—and down to **~5.2 minutes** for typical respondents (`−65.1%`). Across **10,000 applicants or survey takers per year**, that saves **~1,425 hours** of respondent time (illustrative estimate).
+- **Time Returned to Respondents:** If a 50-question assessment takes **15 minutes** on average, cutting it by **57.0%** lowers average time to **~6.5 minutes**, and down to **~5.2 minutes** for typical respondents (`−65.1%`). Across **10,000 applicants or survey takers per year**, that saves **~1,425 hours** of respondent time (illustrative estimate).
 - **Higher Completion Rates & Lower Cost-per-Complete:** Shorter, relevant assessments dramatically curb mid-survey abandonment, lowering paid panel incentives or recruiting pipeline drop-off while avoiding the accuracy loss of naive form truncation.
 - **Data-Driven Bank Hygiene:** Automatically pinpoints the 4 weakest legacy items (`ITEM_05`, `ITEM_46`, `ITEM_17`, `ITEM_34`, `a_true = 0.65–0.86`) and surfaces the top 5 information drivers (`ITEM_42`, `ITEM_06`, `ITEM_19`, `ITEM_32`, `ITEM_12`).
 
