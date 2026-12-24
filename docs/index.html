@@ -168,6 +168,51 @@
       border-radius: 12px;
       background: #ffffff;
     }
+    .guide-box {
+      margin-top: 16px;
+      background: var(--surface-elev);
+      border: 1px solid #334155;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .guide-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .guide-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 2px 0 12px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .guide-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .guide-item-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .guide-item p {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
     .meta-note {
       margin-top: 14px;
       font-size: 0.82rem;
@@ -248,6 +293,25 @@
 
       <iframe id="chartFrame" src="icc_and_tif.html" title="Interactive IRT and CAT Chart" loading="lazy"></iframe>
 
+      <section class="guide-box" aria-live="polite">
+        <div class="guide-eyebrow">Executive Reading Guide</div>
+        <h2 class="guide-title" id="guideTitle">What This Chart Shows &amp; What To Do — ICCs &amp; Test Information</h2>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-item-label">What It Measures</div>
+            <p id="guideMeasures"></p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">Good vs. Bad Signal</div>
+            <p id="guideSignal"></p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-label">Decision Rule</div>
+            <p id="guideRule"></p>
+          </div>
+        </div>
+      </section>
+
       <p class="meta-note">
         Simulated benchmark generated with deterministic seed=42 (N=3,000 respondents,
         I=50 items, 31 quadrature nodes, 49 EM iterations).
@@ -262,6 +326,32 @@
   </div>
 
   <script>
+    const CHART_GUIDES = {
+      'icc_and_tif.html': {
+        title: 'What This Chart Shows & What To Do — ICCs & Test Information',
+        measures: 'Left panel shows how sharply individual questions separate low vs. high scorers across the trait scale. Right panel maps total measurement power (blue hill) and remaining score uncertainty SE (orange curve) across the full 50-item bank.',
+        signal: 'Good signal: steep S-shaped curves spread cleanly from easy to hard, with the orange error curve dipping well below the red 0.30 line across the shaded light-blue zone (peak TIF = 16.03, min SE = 0.242). Bad signal: flat dashed curves like ITEM_46 (a = 0.69) that barely differentiate people.',
+        rule: 'Retire or rewrite flat legacy questions (a < 0.95) to shorten forms without losing accuracy. Only write new questions where the orange error line rises above 0.30 if you need precision at extreme low or high scores.'
+      },
+      'cat_efficiency_recovery.html': {
+        title: 'What This Chart Shows & What To Do — CAT Efficiency & Recovery',
+        measures: 'Left panel shows how many questions each adaptive examinee actually answered instead of the fixed 50-item form. Right panel checks whether the shortened adaptive score still matches each person’s true hidden score.',
+        signal: 'Good signal: the blue U-shaped average drops to 16–19 questions for typical people (overall 21.5 avg, −57.0% length), while teal dots (89.4% meeting SE < 0.30) hug the black perfect-match diagonal (r = 0.975). Bad signal: red dots clustering at the far extremes where all 50 items were exhausted.',
+        rule: 'Switch general assessments to adaptive mode to cut respondent time by 57–65% with near-identical scores. Before live high-stakes launches, add item exposure control (e.g., Sympson-Hetter) and reinforce extreme-tail items if ranking top/bottom 5% outliers.'
+      }
+    };
+
+    function updateGuide(src) {
+      const guide = CHART_GUIDES[src];
+      if (!guide) return;
+      document.getElementById('guideTitle').textContent = guide.title;
+      document.getElementById('guideMeasures').textContent = guide.measures;
+      document.getElementById('guideSignal').textContent = guide.signal;
+      document.getElementById('guideRule').textContent = guide.rule;
+    }
+
+    updateGuide('icc_and_tif.html');
+
     function switchChart(btn) {
       document.querySelectorAll('.tab-btn').forEach((el) => {
         el.classList.remove('active');
@@ -272,6 +362,7 @@
       const src = btn.getAttribute('data-src');
       document.getElementById('chartFrame').src = src;
       document.getElementById('fullscreenLink').href = src;
+      updateGuide(src);
     }
   </script>
 </body>
